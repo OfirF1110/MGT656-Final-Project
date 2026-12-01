@@ -4,16 +4,16 @@
 
 **OfferChat** helps students and job seekers manage networking contacts, summarize meeting notes, and track follow-ups. It uses Django 5.2, Python 3.12, server-rendered HTML with Bootstrap and htmx, and server-side OpenRouter calls. Render hosts [staging](https://offerchat-staging.onrender.com) and [production](https://offerchat-production.onrender.com); each has its own Neon PostgreSQL database. Configuration comes from environment variables. Local development and CI use SQLite with `DEBUG=true` and no `DATABASE_URL`.
 
-This Sprint 3 checkpoint records work **started**, not three completed challenges. PR and deployment status below was checked on **December 1, 2026**.
+This Sprint 3 checkpoint records work **started**, not three completed challenges. Repository and branch-protection status was checked on **December 1, 2026**; final deployment verification remains release check #40.
 
 ## 1. Continuous integration: tests and linting
 
 **Started in Sprint 3 — [#36](https://github.com/OfirF1110/MGT656-Final-Project/issues/36), [PR #43](https://github.com/OfirF1110/MGT656-Final-Project/pull/43).** GitHub Actions runs Ruff and the complete Django suite on every pull request and push to `main`. It uses Python 3.12, SQLite, a test-only signing value, and no deployment or OpenRouter credentials.
 
-- **Files:** `.github/workflows/ci.yml` (in PR #43), `requirements.txt`, the app test files below, and the README's Continuous Integration section (in PR #43). Ruff is pinned to 0.14.14 in the workflow.
-- **Evidence:** [the initial Actions run](https://github.com/OfirF1110/MGT656-Final-Project/actions/runs/46567785001) passed Ruff and all 137 tests. PR #43 was still open at this checkpoint.
-- **See it working:** open a PR's **Checks** tab, then **Tests and lint**. A failed lint or test step must produce a failed check; fix the reported issue on the same branch and rerun.
-- **Merge gate still pending:** after #43 is reviewed and merged, the repository owner must require **Tests and lint** for `main`. Confirm in the branch rule and on a PR that a missing or failing required check prevents merging. A green run alone does not establish merge protection; this setting was not verified as enabled at this checkpoint. Do not mark #36 complete until that requirement is met.
+- **Files:** `.github/workflows/ci.yml`, `requirements.txt`, the app test files below, and the README's Continuous Integration section, all on `main`. Ruff is pinned to 0.14.14 in the workflow.
+- **Evidence:** PR #43 was reviewed and merged as `8bd6f4e`. [The initial PR run](https://github.com/OfirF1110/MGT656-Final-Project/actions/runs/46567785001) passed Ruff and all 137 tests; [the post-merge run on main](https://github.com/OfirF1110/MGT656-Final-Project/actions/runs/46707023018) also passed.
+- **See it working:** open a PR's **Checks** tab, then **Tests and lint**. A failed lint or test step produces a failed check; fix the reported issue on the same branch and rerun. Repository administrators can inspect **Settings > Branches > main** to confirm the required check and its GitHub Actions source.
+- **Merge protection enabled:** the saved branch rule for `main` requires **Tests and lint**, with results accepted from GitHub Actions. Missing or failing results block normal merges. GitHub's default administrator bypass remains enabled; administrators must not use it to merge failing changes. This checkpoint verifies the saved configuration, not a deliberately failing test PR.
 
 ## 2. Structured AI output that drives app behavior
 
