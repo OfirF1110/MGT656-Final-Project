@@ -413,7 +413,7 @@ class PolishTests(LoggedInTestCase):
         self.assertIn(f'href="/contacts/{contact.pk}/edit/"', block)
 
     def test_stage_menu_has_sheet_title_for_phones(self):
-        contact = Contact.objects.create(owner=self.alice, name="Amy Chen")
+        Contact.objects.create(owner=self.alice, name="Amy Chen")
         self.assertContains(self.client.get("/contacts/"), "Change stage for Amy Chen")
 
     def test_no_results_with_stage_filter_mentions_stage(self):
