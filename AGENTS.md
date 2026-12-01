@@ -37,7 +37,7 @@ python manage.py makemigrations --check --dry-run
 ## Rules
 
 1. **Privacy:** every query for user data filters by `owner=request.user`. Someone else's object is a **404**, never 403.
-   Use `contacts.views.get_contact_or_404` for contacts.
+   Use `contacts.views.get_contact_or_404` for contacts and `tasks.views.get_task_or_404` for tasks.
 2. **A/B page:** must contain exactly one `<button>` with `id="abtest"`. Public templates extending `base.html` must not add buttons.
 3. **Stage changes:** call `Contact.change_stage()`; don't set `contact.stage` directly in views.
 4. **No secrets in git.** Configuration comes from environment variables. Schema changes only through migrations.

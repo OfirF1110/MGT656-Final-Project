@@ -46,7 +46,7 @@
             {% if task.is_done %}
               <span class="task-done-on"><span class="visually-hidden">Completed </span>{{ task.completed_at|date:"M j" }}</span>
             {% elif task.due_date %}
-              {% if task.due_date < today %}
+              {% if task.is_overdue %}
                 <span class="task-overdue"><i class="bi bi-exclamation-circle" aria-hidden="true"></i>Overdue · {{ task.due_date|short_date }}</span>
               {% else %}
                 <span><span class="visually-hidden">Due </span>{{ task.due_date|short_date }}</span>

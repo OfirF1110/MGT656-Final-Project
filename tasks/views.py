@@ -3,7 +3,6 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import F
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from .forms import TaskForm
@@ -27,7 +26,6 @@ def task_list(request):
     return render(request, "tasks/list.html", {
         "tasks": tasks,
         "status": status,
-        "today": timezone.localdate(),
         "open_count": mine.filter(completed_at__isnull=True).count(),
         "completed_count": mine.filter(completed_at__isnull=False).count(),
         "nav_active": "tasks",

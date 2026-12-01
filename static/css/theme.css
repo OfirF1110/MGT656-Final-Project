@@ -548,6 +548,9 @@ a, button, summary, .btn { touch-action: manipulation; }
 .task-overdue { color: var(--oc-danger); font-weight: 500; }
 .task-overdue .bi { margin-right: 4px; }
 .task-nodate { color: var(--oc-subtle); }
+@media (pointer: coarse) {
+  .task-filter-link { min-height: 44px; }
+}
 
 /* ---------- Delete confirmation ---------- */
 .confirm-panel { max-width: 480px; padding: 28px; }
