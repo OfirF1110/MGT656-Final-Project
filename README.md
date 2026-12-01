@@ -146,3 +146,13 @@ Production was verified on November 15, 2026, at commit `48b0a0b`:
 The services use Render's free plan and may take time to wake after inactivity.
 Deploy future releases manually from Render's **Manual Deploy > Deploy latest commit**
 after review and merge, then repeat the checks above.
+
+## Continuous Integration
+
+GitHub Actions runs Ruff and the Django test suite on pull requests and pushes
+to `main`. Open the pull request's **Checks** tab and select **Tests and lint**
+to see the result. If it fails, open the job log, find the failing step, fix
+the reported issue, and push the fix to the same branch.
+
+The workflow uses SQLite and a test-only signing value. It does not use
+deployment secrets or make live OpenRouter calls.
