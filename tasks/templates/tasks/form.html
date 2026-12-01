@@ -1,0 +1,26 @@
+{% extends 'app.html' %}
+{% block title %}{% if task %}Edit task{% else %}Add task{% endif %} · OfferChat{% endblock %}
+{% block content %}
+  <a href="{% url 'tasks:list' %}{% if task.is_done %}?status=completed{% endif %}" class="back-link"><i class="bi bi-arrow-left" aria-hidden="true"></i>Tasks</a>
+  <div class="page-head">
+    <h1 class="page-title">{% if task %}Edit task{% else %}Add task{% endif %}</h1>
+  </div>
+
+  <form method="post" class="panel form-panel" novalidate>
+    {% csrf_token %}
+    {% if form.errors %}
+      <div class="form-alert" role="alert">Fix the highlighted fields to save this task.</div>
+    {% endif %}
+
+    {% include 'components/_field.html' with field=form.title %}
+    <div class="field-row">
+      {% include 'components/_field.html' with field=form.due_date optional=True %}
+      {% include 'components/_field.html' with field=form.contact css="form-select" optional=True %}
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">{% if task %}Save changes{% else %}Add task{% endif %}</button>
+      <a href="{% url 'tasks:list' %}{% if task.is_done %}?status=completed{% endif %}" class="btn btn-text">Cancel</a>
+    </div>
+  </form>
+{% endblock %}

@@ -215,7 +215,7 @@ body.public { min-height: 100vh; }
 
 .app-tabbar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 1030;
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
   height: calc(var(--oc-tabbar-height) + env(safe-area-inset-bottom));
   padding: 0 8px env(safe-area-inset-bottom);
   background: rgba(255, 255, 255, .96); border-top: 1px solid var(--oc-line);
@@ -516,6 +516,38 @@ a, button, summary, .btn { touch-action: manipulation; }
   .contact-tags:empty { display: none; }
   .contact-name { font-size: 1rem; }
 }
+
+/* ---------- Tasks ---------- */
+.task-filter { display: flex; gap: 4px; margin-bottom: 16px; }
+.task-filter-link {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px;
+  border-radius: 999px; color: var(--oc-muted); font-weight: 500; text-decoration: none;
+}
+.task-filter-link:hover { background: var(--oc-hover); color: var(--oc-text); text-decoration: none; }
+.task-filter-link.active { background: var(--oc-accent-soft); color: var(--oc-accent); }
+.task-list { list-style: none; margin: 0; padding: 0; }
+.task-row {
+  display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 4px 8px;
+  padding: 8px 16px 8px 4px; border-top: 1px solid var(--oc-line-soft);
+}
+.task-row:first-child { border-top: 0; }
+.task-check { margin: 0; }
+.task-check-btn {
+  width: 44px; height: 44px; border: 0; background: none; color: var(--oc-neutral);
+  font-size: 1.375rem; line-height: 1; border-radius: var(--oc-radius);
+}
+.task-check-btn:hover { color: var(--oc-accent); }
+.task-row.is-done .task-check-btn { color: var(--oc-green); }
+.task-main { min-width: 0; }
+.task-title { color: var(--oc-text); font-weight: 500; overflow-wrap: anywhere; }
+.task-title:hover { color: var(--oc-accent); }
+.task-row.is-done .task-title { color: var(--oc-subtle); text-decoration: line-through; }
+.task-meta { font-size: .8125rem; color: var(--oc-muted); }
+.task-meta:empty { display: none; }
+.task-due { font-size: .8125rem; color: var(--oc-muted); text-align: right; white-space: nowrap; }
+.task-overdue { color: var(--oc-danger); font-weight: 500; }
+.task-overdue .bi { margin-right: 4px; }
+.task-nodate { color: var(--oc-subtle); }
 
 /* ---------- Delete confirmation ---------- */
 .confirm-panel { max-width: 480px; padding: 28px; }

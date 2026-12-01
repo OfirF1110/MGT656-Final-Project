@@ -1,0 +1,76 @@
+{% extends 'app.html' %}
+{% load contacts_ui %}
+{% block title %}Tasks · OfferChat{% endblock %}
+{% block page_actions %}
+  <a href="{% url 'tasks:create' %}" class="topbar-button" aria-label="Add task"><i class="bi bi-plus-lg" aria-hidden="true"></i></a>
+{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">Tasks</h1>
+      <p class="page-meta tnum">{{ open_count }} open</p>
+    </div>
+    <div class="page-actions">
+      <a href="{% url 'tasks:create' %}" class="btn btn-primary"><i class="bi bi-plus-lg" aria-hidden="true"></i>Add task</a>
+    </div>
+  </div>
+
+  <nav class="task-filter" aria-label="Task filter">
+    <a href="{% url 'tasks:list' %}" class="task-filter-link{% if status == 'open' %} active{% endif %}"
+       {% if status == 'open' %}aria-current="page"{% endif %}>Open <span class="tnum">{{ open_count }}</span></a>
+    <a href="{% url 'tasks:list' %}?status=completed" class="task-filter-link{% if status == 'completed' %} active{% endif %}"
+       {% if status == 'completed' %}aria-current="page"{% endif %}>Completed <span class="tnum">{{ completed_count }}</span></a>
+  </nav>
+
+  {% if tasks %}
+    <ul class="task-list panel">
+      {% for task in tasks %}
+        <li class="task-row{% if task.is_done %} is-done{% endif %}">
+          <form method="post" action="{% url 'tasks:done' task.pk %}" class="task-check">
+            {% csrf_token %}
+            <input type="hidden" name="done" value="{% if task.is_done %}0{% else %}1{% endif %}">
+            <button type="submit" class="task-check-btn"
+                    aria-label="{% if task.is_done %}Reopen {{ task.title }}{% else %}Mark {{ task.title }} done{% endif %}">
+              <i class="bi {% if task.is_done %}bi-check-circle-fill{% else %}bi-circle{% endif %}" aria-hidden="true"></i>
+            </button>
+          </form>
+          <div class="task-main">
+            <a href="{% url 'tasks:edit' task.pk %}" class="task-title">{{ task.title }}</a>
+            <div class="task-meta">
+              {% if task.contact %}
+                <a href="{{ task.contact.get_absolute_url }}" class="task-contact">{{ task.contact.name }}</a>
+              {% endif %}
+            </div>
+          </div>
+          <div class="task-due tnum">
+            {% if task.is_done %}
+              <span class="task-done-on"><span class="visually-hidden">Completed </span>{{ task.completed_at|date:"M j" }}</span>
+            {% elif task.due_date %}
+              {% if task.due_date < today %}
+                <span class="task-overdue"><i class="bi bi-exclamation-circle" aria-hidden="true"></i>Overdue · {{ task.due_date|short_date }}</span>
+              {% else %}
+                <span><span class="visually-hidden">Due </span>{{ task.due_date|short_date }}</span>
+              {% endif %}
+            {% else %}
+              <span class="task-nodate">No date</span>
+            {% endif %}
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% elif status == 'completed' %}
+    <div class="empty-state">
+      <div class="empty-icon" aria-hidden="true"><i class="bi bi-check2-square"></i></div>
+      <p class="empty-title">No completed tasks yet</p>
+      <p class="empty-body">Tasks you mark done show up here.</p>
+      <a href="{% url 'tasks:list' %}" class="btn btn-quiet">Back to open tasks</a>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-icon" aria-hidden="true"><i class="bi bi-check2-square"></i></div>
+      <p class="empty-title">Add your first task</p>
+      <p class="empty-body">Write down what you promised after a conversation, with a date, so it doesn't slip.</p>
+      <a href="{% url 'tasks:create' %}" class="btn btn-primary"><i class="bi bi-plus-lg" aria-hidden="true"></i>Add task</a>
+    </div>
+  {% endif %}
+{% endblock %}
