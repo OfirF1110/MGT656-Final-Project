@@ -4,9 +4,12 @@ from unittest.mock import patch
 from django.contrib.auth import get_user_model
 from django.test import Client, TestCase
 from django.urls import reverse
+from django.utils import timezone
 
 from contacts.models import Contact
 
+from . import views
+from .forms import TaskForm
 from .models import Task
 
 TODAY = date(2026, 12, 1)
@@ -269,6 +272,62 @@ class MarkDoneTests(TestCase):
         self.task.mark_done()
         completed = self.client.get(reverse("tasks:list") + "?status=completed").context["tasks"]
         self.assertEqual(list(completed), [self.task, older])
+
+
+class ConcurrentEditTests(TestCase):
+    """Editing saves only the fields on the form, so it can't undo a mark-done or reopen
+    that happened after the edit loaded the task (review on #44)."""
+
+    def setUp(self):
+        self.user = make_user("alice")
+        self.task = make_task(self.user, "Old title", date(2026, 12, 5))
+
+    def edit_stale_copy(self, stale):
+        form = TaskForm({"title": "New title", "due_date": "2026-12-20"}, instance=stale, owner=self.user)
+        self.assertTrue(form.is_valid(), form.errors)
+        form.save_for_owner()
+
+    def test_mark_done_after_edit_loads_is_kept(self):
+        stale = Task.objects.get(pk=self.task.pk)
+        Task.objects.get(pk=self.task.pk).mark_done()
+        self.edit_stale_copy(stale)
+        self.task.refresh_from_db()
+        self.assertTrue(self.task.is_done)
+        self.assertEqual((self.task.title, self.task.due_date), ("New title", date(2026, 12, 20)))
+
+    def test_reopen_after_edit_loads_is_kept(self):
+        self.task.mark_done()
+        stale = Task.objects.get(pk=self.task.pk)
+        Task.objects.get(pk=self.task.pk).reopen()
+        self.edit_stale_copy(stale)
+        self.task.refresh_from_db()
+        self.assertFalse(self.task.is_done)
+        self.assertEqual(self.task.title, "New title")
+
+    def test_edit_view_keeps_a_concurrent_mark_done(self):
+        real_lookup = views.get_task_or_404
+
+        def lookup_then_mark_done_elsewhere(request, pk):
+            task = real_lookup(request, pk)
+            Task.objects.filter(pk=pk).update(completed_at=timezone.now())
+            return task
+
+        with patch("tasks.views.get_task_or_404", side_effect=lookup_then_mark_done_elsewhere):
+            response = logged_in(self.user).post(
+                reverse("tasks:edit", args=[self.task.pk]), {"title": "New title", "due_date": "2026-12-20"},
+            )
+        # The task is done now, so the edit returns to the Completed list.
+        self.assertRedirects(response, reverse("tasks:list") + "?status=completed")
+        self.task.refresh_from_db()
+        self.assertTrue(self.task.is_done)
+        self.assertEqual(self.task.title, "New title")
+
+    def test_creating_still_saves_a_new_open_task(self):
+        form = TaskForm({"title": "Fresh"}, owner=self.user)
+        self.assertTrue(form.is_valid(), form.errors)
+        task = form.save_for_owner()
+        self.assertEqual((task.owner, task.is_done), (self.user, False))
+        self.assertTrue(Task.objects.filter(pk=task.pk).exists())
 
 
 class PrivacyTests(TestCase):

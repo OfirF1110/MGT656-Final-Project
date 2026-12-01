@@ -48,6 +48,7 @@ def task_edit(request, pk):
     form = TaskForm(request.POST or None, instance=task, owner=request.user)
     if request.method == "POST" and form.is_valid():
         form.save_for_owner()
+        task.refresh_from_db(fields=["completed_at"])  # Return to the list the task is in now.
         messages.success(request, "Changes saved")
         return redirect(reverse("tasks:list") + ("?status=completed" if task.is_done else ""))
     return render(request, "tasks/form.html", {"form": form, "task": task, "nav_active": "tasks"})

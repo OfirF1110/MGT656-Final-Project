@@ -26,6 +26,11 @@ class TaskForm(forms.ModelForm):
 
     def save_for_owner(self):
         task = super().save(commit=False)
-        task.owner = self.owner
-        task.save()
+        if task.pk is None:
+            task.owner = self.owner
+            task.save()
+        else:
+            # Write only what the form edits. A full save would also write this request's
+            # copy of completed_at and undo a mark-done or reopen made in the meantime.
+            task.save(update_fields=[*self._meta.fields, "updated_at"])
         return task
