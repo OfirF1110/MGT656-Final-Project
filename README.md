@@ -148,6 +148,16 @@ The services use Render's free plan and may take time to wake after inactivity.
 Deploy future releases manually from Render's **Manual Deploy > Deploy latest commit**
 after review and merge, then repeat the checks above.
 
+## Continuous Integration
+
+GitHub Actions runs Ruff and the Django test suite on pull requests and pushes
+to `main`. Open the pull request's **Checks** tab and select **Tests and lint**
+to see the result. If it fails, open the job log, find the failing step, fix
+the reported issue, and push the fix to the same branch.
+
+The workflow uses SQLite and a test-only signing value. It does not use
+deployment secrets or make live OpenRouter calls.
+
 ## Error Tracking (Sentry)
 
 Unhandled errors on staging and production go to Sentry (free plan), tagged with
@@ -164,7 +174,8 @@ Setup (once):
 2. In the Render dashboard, open each service's **Environment** and add
    `SENTRY_DSN` (the DSN) and `SENTRY_ENVIRONMENT` (`staging` on the staging
    service, `production` on the production service). Never commit the DSN.
-   Saving the variables redeploys the service.
+   Saving the variables redeploys the service, so change production only
+   outside the A/B bot window (noon–4 p.m. ET).
 
 Manual check that an error reaches Sentry:
 
@@ -180,13 +191,3 @@ Render's free plan has no shell, run it locally as shown (local runs still need
 `DEBUG=true` and `SECRET_KEY`). There is deliberately no public URL that raises
 an error. Tests in `core/test_sentry.py` send a failing request through the real
 Sentry SDK to an in-memory transport and check that no private data is included.
-
-## Continuous Integration
-
-GitHub Actions runs Ruff and the Django test suite on pull requests and pushes
-to `main`. Open the pull request's **Checks** tab and select **Tests and lint**
-to see the result. If it fails, open the job log, find the failing step, fix
-the reported issue, and push the fix to the same branch.
-
-The workflow uses SQLite and a test-only signing value. It does not use
-deployment secrets or make live OpenRouter calls.
