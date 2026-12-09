@@ -11,6 +11,15 @@
   <p>{{ summary }}</p>
   <p class="form-text">AI-generated. Check the details against your notes.</p>
 </section>
+{% if follow_ups %}
+<section class="panel mb-4" aria-labelledby="follow-ups-title">
+  <h2 class="panel-title" id="follow-ups-title">Suggested follow-ups</h2>
+  <ul class="suggestion-list" data-suggestion-list>
+    {% for follow_up in follow_ups %}{% include 'summaries/_follow_up.html' %}{% endfor %}
+  </ul>
+  <p class="form-text mb-0">Nothing is added until you choose Add task.<span class="js-hide"> Adding a task opens your task list, so copy the summary first if you want to keep it.</span></p>
+</section>
+{% endif %}
 {% endif %}
 <section class="panel">
   <form method="post" action="{% url 'summaries:create' %}" data-summary-form novalidate>

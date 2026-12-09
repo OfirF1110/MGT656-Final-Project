@@ -1,0 +1,18 @@
+{% load contacts_ui %}
+<li class="suggestion-row">
+  <div class="suggestion-main">
+    <span class="suggestion-title">{{ follow_up.title }}</span>
+    <span class="suggestion-due tnum">{% if follow_up.due_date %}<span class="visually-hidden">Due </span>{{ follow_up.due_date|short_date }}{% else %}No date{% endif %}</span>
+  </div>
+  <div class="suggestion-actions">
+    <form method="post" action="{% url 'summaries:accept_follow_up' %}"
+          hx-post="{% url 'summaries:accept_follow_up' %}" hx-target="closest li" hx-swap="outerHTML"
+          hx-disabled-elt="find button">
+      {% csrf_token %}
+      <input type="hidden" name="title" value="{{ follow_up.title }}">
+      <input type="hidden" name="due_date" value="{{ follow_up.due_date|date:'Y-m-d' }}">
+      <button type="submit" class="btn btn-quiet" aria-label="Add task: {{ follow_up.title }}"><i class="bi bi-plus-lg" aria-hidden="true"></i>Add task</button>
+    </form>
+    <button type="button" class="btn btn-text js-only" data-ignore-suggestion aria-label="Ignore: {{ follow_up.title }}">Ignore</button>
+  </div>
+</li>
