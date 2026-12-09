@@ -64,6 +64,7 @@ Django does not load `.env` files automatically. Never commit actual credentials
 - `ALLOWED_HOSTS`: comma-separated hostnames. Render's hostname is added automatically.
 - `GRADER_ADMIN_USERNAME`, `GRADER_ADMIN_PASSWORD`: dedicated fake grader admin.
 - `GRADER_MEMBER_USERNAME`, `GRADER_MEMBER_PASSWORD`: dedicated fake grader member.
+- `SENTRY_DSN`, `SENTRY_ENVIRONMENT`: optional error tracking (see below). Leave unset locally.
 
 After configuring the environment:
 
@@ -146,6 +147,39 @@ Production was verified on November 15, 2026, at commit `48b0a0b`:
 The services use Render's free plan and may take time to wake after inactivity.
 Deploy future releases manually from Render's **Manual Deploy > Deploy latest commit**
 after review and merge, then repeat the checks above.
+
+## Error Tracking (Sentry)
+
+Unhandled errors on staging and production go to Sentry (free plan), tagged with
+the environment name. Sentry is off unless `SENTRY_DSN` is set, so local runs,
+tests and CI never contact it. Setup lives in `config/sentry.py`.
+
+Reports never include request bodies (passwords, meeting notes, AI summaries),
+cookies, query strings, auth or session headers, or local variables. A
+`before_send` hook removes anything that slips through. Performance tracing is off.
+
+Setup (once):
+
+1. In Sentry, create a **Django** project and copy its DSN.
+2. In the Render dashboard, open each service's **Environment** and add
+   `SENTRY_DSN` (the DSN) and `SENTRY_ENVIRONMENT` (`staging` on the staging
+   service, `production` on the production service). Never commit the DSN.
+   Saving the variables redeploys the service.
+
+Manual check that an error reaches Sentry:
+
+```powershell
+# In Render's Shell tab, or locally with the staging DSN:
+$env:SENTRY_DSN = "<staging DSN>"; $env:SENTRY_ENVIRONMENT = "staging"
+.\.venv\Scripts\python.exe manage.py sentry_check
+```
+
+It prints `Sent test error to Sentry. Event id: ...`. In Sentry, open **Issues**,
+filter by the environment and find `SentryCheckError` with that event id. If
+Render's free plan has no shell, run it locally as shown (local runs still need
+`DEBUG=true` and `SECRET_KEY`). There is deliberately no public URL that raises
+an error. Tests in `core/test_sentry.py` send a failing request through the real
+Sentry SDK to an in-memory transport and check that no private data is included.
 
 ## Continuous Integration
 
