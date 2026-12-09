@@ -144,8 +144,20 @@ Production was verified on November 15, 2026, at commit `48b0a0b`:
   returned JSON including `preferred`.
 
 The services use Render's free plan and may take time to wake after inactivity.
-Deploy future releases manually from Render's **Manual Deploy > Deploy latest commit**
-after review and merge, then repeat the checks above.
+- **Staging:** In Render, set **Auto-Deploy** to **After CI Checks Pass**.
+  The staging Blueprint declares the same setting in `render.yaml`. After a merge
+  to `main`, confirm **Tests and lint** passed on the merge commit. Check Render's
+  **Events** for a successful deployment of that commit, then verify `/health/`
+  and the affected features on staging.
+- **Production:** Keep **Auto-Deploy** set to **Off**. After staging verification,
+  use **Manual Deploy > Deploy a specific commit** to release the same passing
+  commit. Verify the deployed commit and repeat the production checks above.
+- **A/B bot window:** Schedule production releases outside noon–4 p.m. ET.
+  After Sprint 4 submission, hold production releases until the bot run ends.
+  Use the stats URL to record counts during the run.
+- **Failed deployment:** Check the failed event and deploy logs in Render. Confirm
+  the previous release is still serving traffic and check its health. If the build
+  reached the migration or seed step, inspect the database before retrying.
 
 ## Continuous Integration
 
