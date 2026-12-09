@@ -5,6 +5,8 @@ from pathlib import Path
 import dj_database_url
 from django.core.exceptions import ImproperlyConfigured
 
+from config.sentry import init_sentry
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 DEBUG = os.environ.get("DEBUG", "false").lower() == "true"
 SECRET_KEY = os.environ.get("SECRET_KEY", "")
@@ -68,3 +70,7 @@ CSRF_COOKIE_SECURE = not DEBUG
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_HSTS_SECONDS = 3600 if not DEBUG else 0
 LOGGING = {"version": 1, "disable_existing_loggers": False, "handlers": {"console": {"class": "logging.StreamHandler", "stream": "ext://sys.stdout"}}, "root": {"handlers": ["console"], "level": "INFO"}}
+# Error tracking (#42): only when SENTRY_DSN is set, and never while running tests.
+if not TESTING:
+    init_sentry(os.environ.get("SENTRY_DSN", "").strip(), os.environ.get("SENTRY_ENVIRONMENT", "").strip() or "development",
+                os.environ.get("RENDER_GIT_COMMIT", "").strip())
