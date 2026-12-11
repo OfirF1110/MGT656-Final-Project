@@ -25,3 +25,7 @@ services:
         sync: false
       - key: GRADER_MEMBER_PASSWORD
         sync: false
+      - key: SENTRY_DSN
+        sync: false
+      - key: SENTRY_ENVIRONMENT
+        value: staging
