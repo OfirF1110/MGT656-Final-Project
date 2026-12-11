@@ -18,6 +18,15 @@ SENSITIVE_KEY = re.compile(
     r"pass|secret|token|api.?key|auth|cookie|session|csrf|notes?$|summar|dsn|database_?url|credential",
     re.IGNORECASE,
 )
+# Database error messages can quote user data, e.g. PostgreSQL's
+# "DETAIL: Failing row contains (..., notes, ...)" or "invalid input syntax: "<value>"".
+# Their text is replaced; the exception type and stack trace are kept for debugging.
+DB_ERROR_MODULES = ("django.db", "psycopg", "sqlite3")
+ROW_DATA = re.compile(r"DETAIL:|Failing row contains|Key \(", re.IGNORECASE)
+
+
+def _quotes_row_data(text):
+    return isinstance(text, str) and bool(ROW_DATA.search(text))
 
 
 def _redact(value):
@@ -47,6 +56,18 @@ def scrub_event(event, hint=None):
             request["headers"] = {k: v for k, v in headers.items() if k.lower() in SAFE_HEADERS}
         for frame in _frames(event):
             frame.pop("vars", None)
+        for exception in (event.get("exception") or {}).get("values") or []:
+            module = exception.get("module") or ""
+            if module.startswith(DB_ERROR_MODULES) or _quotes_row_data(exception.get("value")):
+                exception["value"] = FILTERED
+        logentry = event.get("logentry")
+        if isinstance(logentry, dict):
+            logentry.pop("params", None)
+            for key in ("message", "formatted"):
+                if _quotes_row_data(logentry.get(key)):
+                    logentry[key] = FILTERED
+        if _quotes_row_data(event.get("message")):
+            event["message"] = FILTERED
         user = event.get("user")
         if isinstance(user, dict):
             event["user"] = {"id": user["id"]} if "id" in user else {}
@@ -54,6 +75,8 @@ def scrub_event(event, hint=None):
         crumbs = breadcrumbs.get("values", []) if isinstance(breadcrumbs, dict) else breadcrumbs or []
         for crumb in crumbs:
             crumb.pop("data", None)
+            if _quotes_row_data(crumb.get("message")):
+                crumb["message"] = FILTERED
         return _redact(event)
     except Exception:
         # If the event has an unexpected shape, drop it rather than risk a leak.

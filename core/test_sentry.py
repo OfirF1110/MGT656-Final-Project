@@ -7,6 +7,7 @@ import sentry_sdk
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.core.management.base import CommandError
+from django.db import IntegrityError
 from django.test import Client, TestCase, override_settings
 from django.urls import path
 from sentry_sdk.transport import Transport
@@ -20,8 +21,18 @@ def boom(request):
     raise RuntimeError("Test error from a view")
 
 
+CONTACT_NOTES = "Met Priya at the alumni mixer, she will refer me"
+# The text PostgreSQL puts in a constraint error: it quotes the whole row, notes included.
+DB_ROW_ERROR = ('new row for relation "contacts_contact" violates check constraint "contact_stage_valid"\n'
+                f'DETAIL:  Failing row contains (7, Priya, bogus, {CONTACT_NOTES}).')
+
+
+def boom_db(request):
+    raise IntegrityError(DB_ROW_ERROR)
+
+
 # Used as ROOT_URLCONF below so a view can fail on purpose without adding a public error URL.
-urlpatterns = [path("boom/", boom), path("health/", views.health)]
+urlpatterns = [path("boom/", boom), path("boom-db/", boom_db), path("health/", views.health)]
 
 
 class MemoryTransport(Transport):
@@ -107,6 +118,26 @@ class ScrubEventTests(TestCase):
         self.assertEqual(event["extra"]["safe"], "kept")
         self.assertEqual(event["exception"]["values"][0]["type"], "RuntimeError")
 
+    def test_database_error_text_with_row_data_is_removed(self):
+        event = scrub_event({
+            "exception": {"values": [
+                {"type": "CheckViolation", "module": "psycopg.errors", "value": DB_ROW_ERROR},
+                {"type": "IntegrityError", "module": "django.db.utils", "value": DB_ROW_ERROR},
+                {"type": "DataError", "module": "psycopg.errors",
+                 "value": f'invalid input syntax for type date: "{CONTACT_NOTES}"'},
+                {"type": "ValueError", "module": "builtins", "value": f"wrapped: {DB_ROW_ERROR}"},
+                {"type": "RuntimeError", "module": "builtins", "value": "safe message"},
+            ]},
+            "logentry": {"message": "%s", "params": [CONTACT_NOTES], "formatted": DB_ROW_ERROR},
+            "message": DB_ROW_ERROR,
+            "breadcrumbs": {"values": [{"category": "django.db", "message": DB_ROW_ERROR}]},
+        }, {})
+        self.assertNotIn(CONTACT_NOTES, json.dumps(event))
+        values = event["exception"]["values"]
+        self.assertEqual([v["type"] for v in values],
+                         ["CheckViolation", "IntegrityError", "DataError", "ValueError", "RuntimeError"])
+        self.assertEqual(values[-1]["value"], "safe message")
+
     def test_unexpected_shape_drops_event(self):
         self.assertIsNone(scrub_event({"request": {"headers": ["not", "a", "dict"]}}, {}))
 
@@ -152,6 +183,16 @@ class ErrorReachesTrackerTests(TestCase):
         for secret in SECRETS:
             self.assertNotIn(secret, dumped)
         self.assertNotIn(user.username, dumped)
+
+    def test_database_error_does_not_leak_contact_notes(self):
+        client = Client(raise_request_exception=False)
+        with self.assertLogs("django.request", "ERROR"):
+            self.assertEqual(client.get("/boom-db/").status_code, 500)
+        sentry_sdk.flush()
+        self.assertEqual(len(self.transport.events), 1)
+        event = self.transport.events[0]
+        self.assertEqual(event["exception"]["values"][-1]["type"], "IntegrityError")
+        self.assertNotIn(CONTACT_NOTES, json.dumps(event, default=str))
 
     def test_health_still_ok_with_sentry_on(self):
         self.assertEqual(Client().get("/health/", secure=True).json(), {"status": "ok"})
