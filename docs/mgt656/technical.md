@@ -52,7 +52,7 @@ Change an item to **Done** only after #50 confirms it on production.
 - **Files:** `config/sentry.py`, `config/settings.py`, `core/management/commands/sentry_check.py`, `core/test_sentry.py`, `render.yaml`, `.env.example`, `requirements.txt`, and the README's Error Tracking (Sentry) section.
 - **See it working:** run `python manage.py sentry_check` with the environment's DSN. It prints an event id, and a `SentryCheckError` appears under Issues in Sentry for that environment. There is deliberately no public URL that raises an error. `core/test_sentry.py` sends a failing request through the real SDK to an in-memory transport and checks that no password, notes, summary, cookie or auth header reaches the report, without using the network.
 - **Staging result (Dec 10, [#50](https://github.com/OfirF1110/MGT656-Final-Project/issues/50#issuecomment-7609537255)):** Leo confirmed that `sentry_check` sent an event tagged `staging` from `d5a7acd`, and that staging `/health/` returned `{"status":"ok"}`.
-- **Production:** for the #50 check, `SENTRY_DSN` and `SENTRY_ENVIRONMENT=production` must be set on the production service outside the noon–4 p.m. ET bot window, then verified with `sentry_check` the same way.
+- **Production:** `SENTRY_DSN` and `SENTRY_ENVIRONMENT=production` are saved in Render. After the production release, run `sentry_check`, confirm that Sentry receives an event tagged `production`, and record the result in [#50](https://github.com/OfirF1110/MGT656-Final-Project/issues/50).
 
 ## 4. Continuous deployment
 
