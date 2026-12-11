@@ -552,6 +552,24 @@ a, button, summary, .btn { touch-action: manipulation; }
   .task-filter-link { min-height: 44px; }
 }
 
+/* ---------- AI follow-up suggestions ---------- */
+html:not(.js) .js-only { display: none; }
+.suggestion-list { list-style: none; margin: 0 0 12px; padding: 0; }
+.suggestion-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 16px;
+  padding: 10px 0; border-top: 1px solid var(--oc-line-soft);
+}
+.suggestion-row:first-child { border-top: 0; padding-top: 0; }
+.suggestion-main { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.suggestion-title { font-weight: 500; overflow-wrap: anywhere; }
+.suggestion-due { font-size: .8125rem; color: var(--oc-muted); }
+.suggestion-actions { display: flex; gap: 4px; align-items: center; }
+.suggestion-actions form { margin: 0; }
+.suggestion-added { margin: 0; font-size: .8125rem; color: var(--oc-green); display: inline-flex; gap: 6px; align-items: center; }
+@media (max-width: 599.98px) {
+  .suggestion-row { grid-template-columns: minmax(0, 1fr); }
+}
+
 /* ---------- Delete confirmation ---------- */
 .confirm-panel { max-width: 480px; padding: 28px; }
 .confirm-icon {

@@ -1,0 +1,8 @@
+{% load contacts_ui %}
+<li class="suggestion-row is-added">
+  <div class="suggestion-main">
+    <span class="suggestion-title">{{ task.title }}</span>
+    <span class="suggestion-due tnum">{% if task.due_date %}<span class="visually-hidden">Due </span>{{ task.due_date|short_date }}{% else %}No date{% endif %}</span>
+  </div>
+  <p class="suggestion-added" role="status"><i class="bi bi-check-circle-fill" aria-hidden="true"></i>Added to <a href="{% url 'tasks:list' %}">tasks</a></p>
+</li>

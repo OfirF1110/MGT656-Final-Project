@@ -60,6 +60,15 @@ or summaries in the database. Empty input makes no API call. Provider failures
 and malformed output display an error while keeping the submitted text.
 The browser never receives the API key or calls OpenRouter directly.
 
+The same request also asks for up to three follow-up suggestions (#41): a title
+(max 200 characters, like a task) and a YYYY-MM-DD due date or null. The server
+checks them strictly; if any suggestion is malformed, all are dropped and the
+summary still shows. Each suggestion has an "Add task" button that posts its
+title and date to /summaries/follow-ups/accept/, which re-validates them with the
+task form and creates one task for the logged-in user. Without JavaScript this
+opens the task list; with htmx the suggestion turns into "Added to tasks" in place.
+"Ignore" only removes the suggestion from the page. Nothing is created without a click.
+
 Run python manage.py test summaries for mocked coverage. No real API calls
 are made by tests. On staging, set both variables privately and test with invented
 meeting notes, then verify an empty submission and the unchanged A/B page.

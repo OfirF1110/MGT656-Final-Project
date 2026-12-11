@@ -126,6 +126,25 @@
       if (target) target.focus();
     });
 
+    // Ignoring an AI follow-up suggestion only removes it from this page; nothing is sent.
+    document.addEventListener("click", function (event) {
+      var button = event.target.closest && event.target.closest("[data-ignore-suggestion]");
+      if (!button) return;
+      var row = button.closest(".suggestion-row");
+      var list = row && row.parentElement;
+      if (!row) return;
+      var next = row.nextElementSibling || row.previousElementSibling;
+      row.remove();
+      var focusTarget = next && next.querySelector("button, a");
+      if (!focusTarget && list) {
+        var panel = list.closest("section");
+        if (panel) panel.remove();
+        focusTarget = document.getElementById("summary-title");
+        if (focusTarget) focusTarget.setAttribute("tabindex", "-1");
+      }
+      if (focusTarget) focusTarget.focus();
+    });
+
     // On touch devices, hide the bottom tab bar while the on-screen keyboard is up
     // (a text field has focus), so it doesn't cover what you're typing.
     var coarse = window.matchMedia && window.matchMedia("(pointer: coarse)");
