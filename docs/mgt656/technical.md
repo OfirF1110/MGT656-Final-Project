@@ -12,10 +12,10 @@
 |---|---|---|
 | 1 | Continuous integration: tests and linting | **Done.** Merged in PR #43 and required on `main`. CI on `main` runs Ruff and 209 tests. |
 | 2 | Structured AI output that drives app behavior | **Done.** Verified summaries, **Add task** and **Ignore** on production ([#41](https://github.com/OfirF1110/MGT656-Final-Project/issues/41), [PR #55](https://github.com/OfirF1110/MGT656-Final-Project/pull/55)). |
-| 3 | Health check and error tracking | **Health check done.** Sentry is configured on both services and received the staging test event. Production delivery remains unverified ([#42](https://github.com/OfirF1110/MGT656-Final-Project/issues/42), [PR #56](https://github.com/OfirF1110/MGT656-Final-Project/pull/56)). |
-| 4 | Continuous deployment | **Automatic staging deployment done.** Render deployed `5225472` after CI passed. Sprint 4 follow-ups are live on production. The exact production commit remains unverified ([#37](https://github.com/OfirF1110/MGT656-Final-Project/issues/37), [PR #53](https://github.com/OfirF1110/MGT656-Final-Project/pull/53)). |
+| 3 | Health check and error tracking | Health checks passed on both services. Sentry received the staging test event. Production error tracking is **configured, test event pending** ([#42](https://github.com/OfirF1110/MGT656-Final-Project/issues/42), [PR #56](https://github.com/OfirF1110/MGT656-Final-Project/pull/56)). |
+| 4 | Continuous deployment | **Sprint 4 is live on production.** Render automatically deployed `5225472` to staging after CI passed. The production check confirmed that AI follow-ups create tasks ([#37](https://github.com/OfirF1110/MGT656-Final-Project/issues/37), [PR #53](https://github.com/OfirF1110/MGT656-Final-Project/pull/53)). |
 
-The two remaining checks for [#50](https://github.com/OfirF1110/MGT656-Final-Project/issues/50) are to match the production release to the approved commit in Render and confirm a Sentry event tagged `production`.
+The remaining error tracking check for [#50](https://github.com/OfirF1110/MGT656-Final-Project/issues/50) is to confirm that Sentry receives a test event tagged `production`.
 
 ## 1. Continuous integration: tests and linting
 
@@ -56,7 +56,7 @@ The two remaining checks for [#50](https://github.com/OfirF1110/MGT656-Final-Pro
 - **See it working:** run `python manage.py sentry_check` with the environment's DSN. It prints an event id, and a `SentryCheckError` appears under Issues in Sentry for that environment. There is deliberately no public URL that raises an error. `core/test_sentry.py` sends a failing request through the real SDK to an in-memory transport and checks that no password, notes, summary, cookie or auth header reaches the report, without using the network.
 - **Staging result (Dec 10, [#50](https://github.com/OfirF1110/MGT656-Final-Project/issues/50#issuecomment-7609537255)):** Leo confirmed that `sentry_check` sent an event tagged `staging` from `d5a7acd`, and that staging `/health/` returned `{"status":"ok"}`.
 - **Render configuration.** The team confirmed that it saved `SENTRY_DSN` on staging and production and `SENTRY_ENVIRONMENT=production` on production without triggering a deployment.
-- **Production verification (Dec 11).** Event delivery remains unverified. Run `python manage.py sentry_check` in the production Render shell, match the printed event ID to a `SentryCheckError` tagged `production` in Sentry, and record the result in [#50](https://github.com/OfirF1110/MGT656-Final-Project/issues/50).
+- Production error tracking is **configured, test event pending**. To verify delivery, match the event ID from a production run of `python manage.py sentry_check` to a `SentryCheckError` tagged `production` in Sentry. Record the result in [#50](https://github.com/OfirF1110/MGT656-Final-Project/issues/50).
 
 ## 4. Continuous deployment
 
@@ -70,7 +70,7 @@ The two remaining checks for [#50](https://github.com/OfirF1110/MGT656-Final-Pro
 - **Files:** `render.yaml` and the README's deployment section, changed in PR #53. `build.sh` is unchanged.
 - **See it working:** after a merge to `main`, open the commit's **Tests and lint** check on GitHub, then the staging service's **Events** in Render. The deploy for that commit starts only after the check passes. Then check `/health/` and the changed feature on staging.
 - **Staging result (Dec 10, [#50](https://github.com/OfirF1110/MGT656-Final-Project/issues/50#issuecomment-7609537255)):** after [PR #57](https://github.com/OfirF1110/MGT656-Final-Project/pull/57) merged, Render deployed `5225472` with trigger **Auto-Deploy**, and it reached **Live** in 55.7 seconds.
-- **Production result (Dec 11).** The production health check and AI follow-up workflow passed. To confirm the manual promotion, compare the live commit in Render’s **Events** with the approved staging commit. Keep production unchanged during the A/B run.
+- **Production result (Dec 11).** The health check passed. Adding one suggested task and ignoring the other confirmed that the Sprint 4 follow-up feature is live. This check verified the feature without identifying the exact deployed commit. Keep production unchanged during the A/B run.
 - **Setup issue found:** the first Sprint 4 merge (`582a80c`) passed CI but did not deploy. Render's GitHub App was installed only on the course organization, not on the account that owns this repository, so Render never saw the push. Installing the app on the owner account for this repository fixed it, and the empty test commit in PR #57 confirmed the automatic deploy.
 
 ## Testing strategy
