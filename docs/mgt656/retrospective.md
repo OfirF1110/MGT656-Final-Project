@@ -8,7 +8,7 @@
 
 **What we would do differently**
 
-- Give at least two people access to hosting and monitoring from day one. Ours sat with one person, so when that person was away nobody could release or run the production error-tracking test.
+- Give at least two people access to hosting from day one, so either can handle a release. Ours sat with one person.
 - Assign owners and order the backlog at the start of every sprint, not only the last one.
 - Set our own deadline one day early. Sprint 4 work bunched up on the last evening, and a few documentation changes were merged without a review.
 - Add browser tests and cover the gaps we listed in `technical.md`.
